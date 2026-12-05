@@ -1,0 +1,6 @@
+{
+  "name": "ConnectMe",
+  "description": "Connect. Share. Discover. A worldwide social networking platform for posts, short videos, stories, real-time messaging, and communities.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
