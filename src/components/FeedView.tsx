@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { Image, Video, X, Send, RefreshCw } from 'lucide-react';
 import { apiFetch, uploadMedia } from '../lib/api';
 import type { CommentItem, CommunityItem, PostItem, StoryItem, UserProfile } from '../types';
@@ -61,6 +62,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
   onReport,
   onToast,
 }) => {
+  const prefersReducedMotion = useReducedMotion();
   const [content, setContent] = useState('');
   const [mediaUrl, setMediaUrl] = useState<string | null>(null);
   const [mediaType, setMediaType] = useState<'none' | 'image' | 'video'>('none');
@@ -337,22 +339,41 @@ export const FeedView: React.FC<FeedViewProps> = ({
         </div>
       ) : (
         <div className="space-y-4">
-          {posts.map((post) => (
-            <PostCard
-              key={post.id}
-              post={post}
-              currentUser={currentUser}
-              incomingComment={incomingComment}
-              onRequireAuth={onRequireAuth}
-              onOpenProfile={onOpenProfile}
-              onOpenCommunity={onOpenCommunity}
-              onHashtagClick={onHashtagClick}
-              onPostUpdated={onPostUpdated}
-              onPostDeleted={onPostDeleted}
-              onReport={onReport}
-              onToast={onToast}
-            />
-          ))}
+          {posts.map((post, index) => {
+            const isLatest = index === 0 && pendingUpdatesCount > 0;
+            return (
+              <motion.div
+                key={post.id}
+                initial={
+                  prefersReducedMotion
+                    ? false
+                    : isLatest
+                      ? { opacity: 0, y: -18, scale: 0.985 }
+                      : { opacity: 0, y: 10 }
+                }
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={
+                  prefersReducedMotion
+                    ? { duration: 0.01 }
+                    : { duration: 0.35, ease: [0.16, 1, 0.3, 1] }
+                }
+              >
+                <PostCard
+                  post={post}
+                  currentUser={currentUser}
+                  incomingComment={incomingComment}
+                  onRequireAuth={onRequireAuth}
+                  onOpenProfile={onOpenProfile}
+                  onOpenCommunity={onOpenCommunity}
+                  onHashtagClick={onHashtagClick}
+                  onPostUpdated={onPostUpdated}
+                  onPostDeleted={onPostDeleted}
+                  onReport={onReport}
+                  onToast={onToast}
+                />
+              </motion.div>
+            );
+          })}
         </div>
       )}
     </div>
